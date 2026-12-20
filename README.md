@@ -7,6 +7,8 @@ waits until the machine serves it. The run fails when the machine reports a fail
 
 The action signs in with a GitHub OIDC token. The repository stores no carrel secret.
 
+`NYCU-WinLab/carrel-deploy` is the same action with the same tags; workflows that name it keep working.
+
 ## Usage
 
 1. Ask your agent to link the repository. It calls the carrel MCP tool `app_create`.
@@ -28,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm ci && npm run build && tar czf app.tar.gz -C .next/standalone .
-      - uses: NYCU-WinLab/carrel-deploy@v2
+      - uses: zyx-tw/carrel-deploy@v2
         with:
           tenant: alice
           app: site
@@ -53,7 +55,7 @@ it to ghcr.io and sends its digest:
           push: true
           platforms: linux/amd64
           tags: ghcr.io/alice/hook:${{ github.sha }}
-      - uses: NYCU-WinLab/carrel-deploy@v2
+      - uses: zyx-tw/carrel-deploy@v2
         with:
           tenant: alice
           service: hook
@@ -68,7 +70,7 @@ with `app_update` and `registry`.
 
 Call `app_update` with `link` and `previews: true`, and commit the workflow it returns. Each pull request
 from the repository itself then deploys to its own service, `pr-<number>-<service>`, at
-`https://pr-<number>-<service>.<tenant>.winlab.tw`:
+`https://pr-<number>-<service>.<tenant>.<domain>`:
 
 1. Opening or pushing to the pull request builds the preview and comments its URL on the pull
    request, in one comment that each push updates.
@@ -88,7 +90,7 @@ linked branch once before the first preview.
 | `artifact` | for an app | | `.tar.gz` with what the start command runs, at most 500 MB |
 | `service` | for a service | | name of the app that sleeps when idle, given to `app_create` |
 | `image` | for a service | | the pushed image named by its digest |
-| `url` | no | `https://carrel.winlab.tw` | carrel origin |
+| `url` | no | `https://carrel.winlab.tw` | your site's carrel origin; the workflows carrel writes always set it |
 | `timeout` | no | `300` | seconds to wait for `live` or `failed` |
 | `close-preview` | no | `false` | remove the closed pull request's preview instead of deploying |
 | `github-token` | no | `github.token` | comments the preview URL; needs `pull-requests: write` |
